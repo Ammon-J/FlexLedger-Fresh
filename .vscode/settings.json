@@ -2,5 +2,6 @@
   "deno.enable": true,
   "deno.lint": true,
   "js/ts.tsdk.path": "",
-  "js/ts.validate.enabled": false
+  "js/ts.validate.enabled": false,
+  "python.terminal.useEnvFile": true
 }
