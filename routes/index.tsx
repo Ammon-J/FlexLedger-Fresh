@@ -5,7 +5,7 @@ export default define.page(function Home() {
   return (
     <div className="app-shell landing-page">
       <main className="landing-shell">
-        <header className="landing-header">
+        <header className="site-header landing-header">
           <BrandMark />
           <nav aria-label="Main navigation">
             <a className="landing-login" href="/login">Log in</a>

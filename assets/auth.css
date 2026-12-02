@@ -3,18 +3,10 @@
   place-items: center;
 }
 .auth-header {
-  display: flex;
-  height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 890px;
-  margin: 0 auto;
-  padding: 0;
-  border-bottom: 1px solid #dfe7e1;
+  flex: 0 0 auto;
 }
 .auth-header .brand {
   margin-right: auto;
-  margin-left: 12px;
 }
 .back-link {
   color: #718078;
@@ -317,9 +309,6 @@ textarea {
     .signup-login-link {
       grid-column: auto;
       margin-top: 14px;
-    }
-    .auth-header {
-      padding: 0 18px;
     }
   }
   .phone-page {

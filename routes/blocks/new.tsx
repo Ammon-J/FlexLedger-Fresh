@@ -10,7 +10,7 @@ export default define.page(function NewBlock() {
         <title>Add delivery block | FlexLedger</title>
       </Head>
       <main class="phone-page">
-        <header class="auth-header">
+        <header class="site-header auth-header">
           <a class="back-link" href="/dashboard">‹</a>
           <BrandMark />
           <span class="step-label">DELIVERY BLOCK</span>

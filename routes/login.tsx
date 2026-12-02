@@ -9,7 +9,7 @@ export default define.page(function Login() {
         <title>Log in | FlexLedger</title>
       </Head>
       <main class="phone-page">
-        <header class="auth-header">
+        <header class="site-header auth-header">
           <BrandMark />
           <span class="step-label">01 · LOGIN</span>
         </header>
