@@ -11,11 +11,14 @@
   margin: 0 auto;
   padding: 0 42px;
 }
-.landing-header {
+.site-header {
   display: flex;
+  width: calc(100vw - 84px);
+  max-width: 1036px;
   height: 78px;
   align-items: center;
   justify-content: space-between;
+  margin: 0 auto;
   border-bottom: 1px solid #e6ece7;
 }
 .landing-header nav {
@@ -239,6 +242,13 @@
   .landing-shell {
     padding: 0 24px;
   }
+  .site-header {
+    width: calc(100vw - 48px);
+  }
+  .site-header:not(.landing-header) {
+    margin-right: 0;
+    margin-left: 24px;
+  }
   .landing-hero {
     grid-template-columns: 1fr;
     gap: 42px;
@@ -256,8 +266,12 @@
   .landing-shell {
     padding: 0 18px;
   }
-  .landing-header {
+  .site-header {
+    width: calc(100vw - 36px);
     height: 66px;
+  }
+  .site-header:not(.landing-header) {
+    margin-left: 18px;
   }
   .landing-header nav {
     gap: 15px;

@@ -13,6 +13,32 @@ const editableFields = [
 ];
 
 export const handler = define.handlers({
+  async GET(ctx) {
+    try {
+      const user = await currentUser(ctx.req);
+      if (!user) {
+        return json({ message: "Sign in to view this block." }, {
+          status: 401,
+        });
+      }
+      if (!ObjectId.isValid(ctx.params.id)) {
+        return json({ message: "Delivery block not found." }, { status: 404 });
+      }
+      const database = await getDatabase();
+      const block = await database.collection("blocks").findOne({
+        _id: new ObjectId(ctx.params.id),
+        userId: user._id,
+      });
+      return block
+        ? json({ block })
+        : json({ message: "Delivery block not found." }, { status: 404 });
+    } catch (error) {
+      console.error("Fresh block detail request failed:", error);
+      return json({ message: "An unexpected server error occurred." }, {
+        status: 500,
+      });
+    }
+  },
   async PUT(ctx) {
     try {
       const user = await currentUser(ctx.req);

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "preact/hooks";
 
 interface Block {
-  _id?: string;
+  _id: string;
   date: string;
   startOdometer: number;
   endOdometer: number;
   milesDriven?: number;
   earnings?: number;
+  routeNotes?: string;
 }
 
 function formatDate(value: string): string {
@@ -15,14 +16,27 @@ function formatDate(value: string): string {
     month: "short",
     day: "numeric",
     year: "numeric",
+    timeZone: "UTC",
   }).format(new Date(value));
 }
 
 export default function DashboardBlocks() {
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [signedIn, setSignedIn] = useState(false);
+  const [deletedNotice, setDeletedNotice] = useState(false);
 
   useEffect(() => {
+    const url = new URL(globalThis.location.href);
+    if (url.searchParams.get("deleted") === "1") {
+      setDeletedNotice(true);
+      url.searchParams.delete("deleted");
+      globalThis.history.replaceState(
+        globalThis.history.state,
+        "",
+        `${url.pathname}${url.search}${url.hash}`,
+      );
+    }
+
     fetch("/api/blocks", { credentials: "same-origin" })
       .then(async (response) => {
         if (!response.ok) return null;
@@ -49,6 +63,18 @@ export default function DashboardBlocks() {
 
   return (
     <>
+      {deletedNotice && (
+        <div class="block-deleted-notice" role="status">
+          <span>The delivery block was successfully deleted.</span>
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            onClick={() => setDeletedNotice(false)}
+          >
+            ×
+          </button>
+        </div>
+      )}
       {blocks.length > 0 && (
         <div class="stats-grid">
           <div class="stat-card">
@@ -77,7 +103,11 @@ export default function DashboardBlocks() {
             const miles = block.milesDriven ??
               block.endOdometer - block.startOdometer;
             return (
-              <article class="block-card" key={block._id}>
+              <a
+                class="block-card"
+                href={`/blocks/${block._id}`}
+                key={block._id}
+              >
                 <div>
                   <strong>{formatDate(block.date)}</strong>
                   <span>{miles.toLocaleString()} total miles</span>
@@ -89,7 +119,7 @@ export default function DashboardBlocks() {
                     {block.endOdometer.toLocaleString()}
                   </span>
                 </div>
-              </article>
+              </a>
             );
           })}
         </div>

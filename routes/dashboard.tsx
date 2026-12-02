@@ -12,7 +12,7 @@ export default define.page(function Dashboard() {
         <title>FlexLedger | Delivery blocks</title>
       </Head>
       <main class="phone-page">
-        <header class="app-header">
+        <header class="site-header app-header">
           <BrandMark />
           <UserNav />
         </header>

@@ -1,9 +1,8 @@
 interface BottomNavProps {
-  active: "home" | "blocks" | "expenses" | "account";
+  active: "home" | "expenses" | "account";
 }
 const items = [
   { id: "home", label: "Home", icon: "⌂", href: "/dashboard" },
-  { id: "blocks", label: "Blocks", icon: "▣", href: "/blocks" },
   { id: "expenses", label: "Expenses", icon: "▤", href: "/expenses" },
   { id: "account", label: "Account", icon: "♙", href: "/account" },
 ] as const;
