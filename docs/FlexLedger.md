@@ -1,12 +1,11 @@
 # FlexLedger
 
 ## Project Description
-FlexLedger is a full-stack web application built for independent delivery drivers to track exact mileage, fuel costs, and vehicle maintenance. Designed with tax season in mind, the app aggregates this data to simplify calculating annual write-offs. It features offline support via Service Workers, ensuring drivers can log expenses even in cellular dead zones.
+FlexLedger is a full-stack web application built for independent delivery drivers to track delivery blocks, mileage, earnings, and vehicle maintenance.
 
 ## Technologies Used
-* **Frontend:** Astro (styled with Tailwind CSS) for a lightweight, highly responsive user interface and PWA support.
-* **Backend:** Node.js with Express to handle API routing, authentication, and offline sync resolution.
-* **Database:** MongoDB (via Atlas) to store flexible, document-based records of shifts and maintenance.
+* **Frontend and server:** Fresh, Preact, and Deno. Fresh file-system routes serve both pages and API handlers.
+* **Database:** MongoDB, used for accounts, sessions, delivery blocks, and maintenance records.
 
 ## Team Members & Contributions
 * **[Team 1]** - Backend architecture, database schema, and authentication routes.
@@ -19,29 +18,24 @@ FlexLedger is a full-stack web application built for independent delivery driver
 * **Sprint Cycle:** We operate on weekly sprints with defined goals. Weekly planning and retrospective notes can be found in the `docs/sprints` folder or under GitHub Issues tagged `agile-notes`.
 
 ## Setup and Installation Instructions
-1. Clone the repository: `git clone [URL]`
-2. Navigate to the project directory: `cd flexledger`
-3. Install dependencies: `npm install`
-4. Create a `.env` file in the root directory and add your environment variables:
+1. Install Deno and navigate to the project directory.
+2. Create a `.env` file in the root directory and add your environment variables:
    * `MONGODB_URI=your_mongodb_connection_string` (or use `MONGO_URI`)
    * `MONGODB_DB=flexledger` (optional; defaults to `flexledger`)
-   * `API_PORT=3001` (optional; defaults to `3001`)
-5. Start both the API and Astro frontend: `npm run dev`
-6. Access the application at the URL printed by Astro (normally `http://localhost:4321`).
+3. Start the Fresh development server with `deno task dev`.
+4. Open the local URL printed by Vite.
 
-The development command starts the API and Astro frontend together. Astro proxies `/api`
-requests to the API on port `3001`. To run only the API, use `npm run api`. In production,
-configure the frontend host or reverse proxy to route `/api` to the Express API.
-If MongoDB is not configured, the API still starts, but registration and login respond with
-`503 Service Unavailable` and explain that `MONGODB_URI` must be set.
+Use `deno task build` to create the production build and `deno task start` to serve it.
+The same Fresh server handles page routes and `/api` routes. MongoDB is required for
+account and ledger operations.
 
 ## API Documentation
 
 ### Auth Routes
-* `POST /api/register` (also `/api/auth/register`) - Creates a new user account.
-* `POST /api/login` (also `/api/auth/login`) - Authenticates a user and creates a server-side session.
-* `POST /api/logout` (also `/api/auth/logout`) - Revokes the current session and clears its HttpOnly cookie.
-* `GET /api/me` - Returns the current authenticated user's profile.
+* `POST /api/register` and `POST /api/auth/register` - Creates a new user account.
+* `POST /api/login` and `POST /api/auth/login` - Authenticates a user and creates a server-side session.
+* `POST /api/logout` and `POST /api/auth/logout` - Revokes the current session and clears its HttpOnly cookies.
+* `GET /api/me` and `GET /api/auth/me` - Returns the current authenticated user's profile.
 
 ### Delivery Block Routes
 * `GET /api/blocks` - Returns delivery blocks belonging to the authenticated user, newest first.
@@ -59,7 +53,7 @@ and `createdAt`.
 The endpoint returns `201 Created` with the new block. The session cookie is required, and clients
 cannot set the block owner or calculated mileage themselves.
 
-The Svelte block-entry form is available at `/blocks/new` and submits to `POST /api/blocks`.
+The block-entry form is available at `/blocks/new` and submits to `POST /api/blocks`.
 
 These are POST API endpoints; opening `/api/register` directly in a browser sends a GET request
 and returns `405 Method Not Allowed`. Submit the registration form or send a POST request with JSON.
@@ -73,7 +67,7 @@ session token. Users are stored in MongoDB with scrypt password hashes.
 ### User / Account Routes
 * `GET /api/user/profile` - Retrieves the authenticated user's account information and preferences (e.g., default vehicle).
 * `PUT /api/user/profile` - Updates the user's account information (e.g., name, email, or vehicle details).
-* `PUT /api/user/password` - Updates the user's password.
+* `PUT /api/user/password` - Updates the user's password. Send `currentPassword`, `newPassword`, and `confirmPassword`.
 * `DELETE /api/user/account` - Permanently deletes the user account and associated ledger data.
 
 ### Block Routes
@@ -83,10 +77,10 @@ session token. Users are stored in MongoDB with scrypt password hashes.
 * `DELETE /api/blocks/:id` - Deletes a specific block.
 
 ### Maintenance Routes
-* `POST /api/maintenance` - Creates a new maintenance record.
-* `GET /api/maintenance` - Retrieves all maintenance records.
-* `PUT /api/maintenance/:id` - Updates a specific maintenance record.
-* `DELETE /api/maintenance/:id` - Deletes a specific maintenance record.
+* `POST /api/maintenance` - Creates a maintenance record. Send `date` (`YYYY-MM-DD`) and `type`; `cost`, `odometer`, and `notes` are optional.
+* `GET /api/maintenance` - Retrieves maintenance records belonging to the authenticated user.
+* `PUT /api/maintenance/:id` - Updates a specific maintenance record owned by the authenticated user.
+* `DELETE /api/maintenance/:id` - Deletes a specific maintenance record owned by the authenticated user.
 
 ## Known Issues or Future Improvements
 * **Known Issue:** Service Worker offline sync occasionally duplicates entries if the network toggles rapidly during form submission.

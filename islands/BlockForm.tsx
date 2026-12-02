@@ -21,7 +21,7 @@ export default function BlockForm() {
         setError(result.message ?? "The block could not be saved.");
         return;
       }
-      globalThis.location.assign("/");
+      globalThis.location.assign("/dashboard");
     } catch {
       setError("The server could not be reached. Please try again.");
     } finally {

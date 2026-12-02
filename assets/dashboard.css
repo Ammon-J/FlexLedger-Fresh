@@ -9,7 +9,7 @@
   border-bottom: 1px solid #dfe7e1;
 }
 .desktop-nav {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 24px;
   color: #738078;
@@ -24,6 +24,9 @@
   font-weight: 750;
 }
 .logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 9px 14px;
   border: 0;
   border-radius: 5px;
@@ -31,6 +34,7 @@
   color: #fff;
   font-size: 11px;
   font-weight: 700;
+  text-decoration: none;
 }
 .logout-button:hover:not(:disabled) {
   background: #386e4d;
@@ -40,6 +44,8 @@
   opacity: .7;
 }
 .desktop-nav .nav-cta {
+  display: inline-flex;
+  align-items: center;
   padding: 9px 14px;
   border-radius: 5px;
   background: #477f5c;
@@ -187,8 +193,20 @@
 .block-values span {
   font-size: 8px;
 }
-.block-signin {
+.signed-out-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
   margin-top: 18px;
+}
+.block-signin {
+  margin-top: 0;
+}
+.signup-prompt {
+  color: #287c56;
+  font-size: 10px;
+  font-weight: 700;
 }
 .mileage-summary {
   display: grid;
@@ -238,9 +256,11 @@
 }
 .bottom-nav {
   position: fixed;
-  bottom: 14px;
+  bottom: 0;
+  left: 0;
   display: flex;
-  width: min(calc(100% - 28px), 430px);
+  width: 100%;
+  max-width: none;
   min-height: 53px;
   justify-content: space-around;
   padding: 7px 8px 3px;
@@ -327,10 +347,6 @@
     padding: 64px 32px;
   }
   .bottom-nav {
-    left: 50%;
-    transform: translateX(-50%);
-    border-radius: 0 0 12px 12px;
-    width: min(calc(100% - 56px), 1180px);
     min-height: 64px;
   }
   .nav-item {
@@ -338,5 +354,16 @@
   }
   .nav-item span {
     font-size: 18px;
+  }
+}
+@media (max-width: 500px) {
+  .desktop-nav {
+    gap: 10px;
+    font-size: 10px;
+  }
+  .desktop-nav .dashboard-link,
+  .desktop-nav .nav-cta,
+  .user-greeting {
+    display: none;
   }
 }

@@ -1,4 +1,4 @@
-import { App, staticFiles } from "jsr:@fresh/core";
+import { App, staticFiles } from "fresh";
 import { define, type State } from "./utils.ts";
 
 export const app = new App<State>();
@@ -11,7 +11,6 @@ app.use(async (ctx) => {
   return await ctx.next();
 });
 
-// this is the same as the /api/:name route defined via a file. feel free to delete this!
 app.get("/api2/:name", (ctx) => {
   const name = ctx.params.name;
   return new Response(
@@ -19,12 +18,10 @@ app.get("/api2/:name", (ctx) => {
   );
 });
 
-// this can also be defined via a file. feel free to delete this!
 const exampleLoggerMiddleware = define.middleware((ctx) => {
   console.log(`${ctx.req.method} ${ctx.req.url}`);
   return ctx.next();
 });
 app.use(exampleLoggerMiddleware);
 
-// Include file-system based routes here
 app.fsRoutes();

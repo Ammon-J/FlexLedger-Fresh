@@ -3,7 +3,7 @@ import {
   scrypt as scryptCallback,
   timingSafeEqual,
 } from "node:crypto";
-import type { Db, ObjectId } from "mongodb";
+import type { ObjectId } from "mongodb";
 import { getDatabase } from "./database.ts";
 import {
   createSession,
@@ -35,6 +35,10 @@ export function json(data: unknown, init?: ResponseInit): Response {
 
 function validEmail(value: string): boolean {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function validPassword(value: string): boolean {
+  return value.length >= 8 && value.length <= 128 && /\d/.test(value);
 }
 
 async function hashPassword(password: string): Promise<string> {
@@ -106,7 +110,7 @@ export async function registerUser(
   if (!validEmail(email)) {
     return json({ message: "Enter a valid email address." }, { status: 400 });
   }
-  if (password.length < 8 || password.length > 128 || !/\d/.test(password)) {
+  if (!validPassword(password)) {
     return json({
       message:
         "Password must be 8-128 characters and include at least one number.",
@@ -174,6 +178,44 @@ export async function loginUser(
   return json({ message: "Logged in successfully.", user: publicUser(user) }, {
     headers,
   });
+}
+
+export async function updateUserPassword(
+  userId: ObjectId,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const currentPassword = typeof body.currentPassword === "string"
+    ? body.currentPassword
+    : "";
+  const newPassword = typeof body.newPassword === "string"
+    ? body.newPassword
+    : "";
+  const confirmPassword = typeof body.confirmPassword === "string"
+    ? body.confirmPassword
+    : "";
+  if (!currentPassword) {
+    return json({ message: "Enter your current password." }, { status: 400 });
+  }
+  if (!validPassword(newPassword)) {
+    return json({
+      message: "Password must be 8-128 characters and include at least one number.",
+    }, { status: 400 });
+  }
+  if (newPassword !== confirmPassword) {
+    return json({ message: "Passwords do not match." }, { status: 400 });
+  }
+  const database = await getDatabase();
+  const user = await database.collection("users").findOne({ _id: userId });
+  if (!user || !(await verifyPassword(currentPassword, user.passwordHash))) {
+    return json({ message: "Current password is incorrect." }, {
+      status: 401,
+    });
+  }
+  await database.collection("users").updateOne(
+    { _id: userId },
+    { $set: { passwordHash: await hashPassword(newPassword) } },
+  );
+  return json({ message: "Password updated successfully." });
 }
 
 export async function currentUser(request: Request) {

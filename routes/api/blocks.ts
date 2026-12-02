@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import { define } from "../../utils.ts";
 import { currentUser, json } from "../../lib/auth.ts";
 import { getDatabase } from "../../lib/database.ts";
+import { normalizeBlock, requestBody } from "../../lib/records.ts";
 
 export const handler = define.handlers({
   async GET(ctx) {
@@ -28,21 +29,12 @@ export const handler = define.handlers({
       if (!user) {
         return json({ message: "Sign in to manage blocks." }, { status: 401 });
       }
-      const body = await ctx.req.json() as Record<string, unknown>;
-      const startOdometer = Number(body.startOdometer);
-      const endOdometer = Number(body.endOdometer);
-      const date = typeof body.date === "string" ? new Date(body.date) : null;
-      const earnings =
-        body.earnings === "" || typeof body.earnings === "undefined"
-          ? undefined
-          : Number(body.earnings);
-      if (
-        !date || Number.isNaN(date.getTime()) ||
-        !Number.isFinite(startOdometer) ||
-        !Number.isFinite(endOdometer) || endOdometer < startOdometer ||
-        (typeof earnings !== "undefined" &&
-          (!Number.isFinite(earnings) || earnings < 0))
-      ) {
+      const body = await requestBody(ctx.req);
+      if (!body) {
+        return json({ message: "Send a valid JSON object." }, { status: 400 });
+      }
+      const fields = normalizeBlock(body);
+      if (!fields) {
         return json({ message: "Enter a valid date and odometer range." }, {
           status: 400,
         });
@@ -50,17 +42,10 @@ export const handler = define.handlers({
       const database = await getDatabase();
       const block = {
         userId: user._id as ObjectId,
-        startOdometer,
-        endOdometer,
-        milesDriven: endOdometer - startOdometer,
-        date,
+        ...fields,
         createdAt: new Date(),
         ...(typeof user.defaultVehicle === "string" && user.defaultVehicle
           ? { vehicle: user.defaultVehicle }
-          : {}),
-        ...(typeof earnings === "number" ? { earnings } : {}),
-        ...(typeof body.routeNotes === "string"
-          ? { routeNotes: body.routeNotes.trim() }
           : {}),
       };
       const result = await database.collection("blocks").insertOne(block);
