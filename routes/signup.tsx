@@ -44,7 +44,7 @@ export default define.page(function Signup() {
             </p>
           </div>
           <p class="signup-login-link">
-            Already have an account? <a href="/login">Log in</a>
+            Already have an account? <a href="/login">Sign in</a>
           </p>
         </section>
       </main>

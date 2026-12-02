@@ -31,7 +31,8 @@ a {
   background: #eef2ef;
 }
 .phone-page {
-  width: min(100%, 1180px);
+  width: 100%;
+  max-width: none;
   min-height: 100vh;
   margin: 0 auto;
   overflow: hidden;

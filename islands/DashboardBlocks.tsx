@@ -95,9 +95,14 @@ export default function DashboardBlocks() {
         </div>
       )}
       {!signedIn && (
-        <a class="secondary-button block-signin" href="/login">
-          Sign in to view your delivery blocks
-        </a>
+        <div class="signed-out-actions">
+          <a class="secondary-button block-signin" href="/login">
+            Sign in to view your delivery blocks
+          </a>
+          <a class="signup-prompt" href="/signup">
+            New to FlexLedger? Create an account
+          </a>
+        </div>
       )}
     </>
   );

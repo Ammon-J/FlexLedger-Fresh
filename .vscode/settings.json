@@ -1,15 +1,6 @@
 {
-  "deno.enablePaths": [
-    "./flexledger/FreshLedger",
-    "./FreshLedger"
-  ],
-  "deno.config": "./flexledger/FreshLedger/deno.json",
+  "deno.enable": true,
   "deno.lint": true,
-  "editor.defaultFormatter": "denoland.vscode-deno",
-  "[typescriptreact]": {
-    "editor.defaultFormatter": "denoland.vscode-deno"
-  },
-  "[typescript]": {
-    "editor.defaultFormatter": "denoland.vscode-deno"
-  }
+  "js/ts.tsdk.path": "",
+  "js/ts.validate.enabled": false
 }

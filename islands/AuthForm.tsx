@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import type { JSX } from "preact";
 
 interface AuthFormProps {
   mode: "login" | "signup";
@@ -11,7 +12,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit(event: Event) {
+  async function handleSubmit(event: JSX.TargetedSubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setMessage("");
@@ -35,7 +36,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
         return;
       }
       setMessage(result.message ?? "Success.");
-      globalThis.location.assign("/");
+      globalThis.location.assign("/dashboard");
     } catch {
       setError("The server could not be reached. Please try again.");
     } finally {
@@ -44,9 +45,9 @@ export default function AuthForm({ mode }: AuthFormProps) {
   }
 
   return (
-    <form class="auth-form" onSubmit={handleSubmit}>
+    <form className="auth-form" onSubmit={handleSubmit}>
       {isSignup && (
-        <div class="name-fields">
+        <div className="name-fields">
           <label>
             First name<input
               name="firstName"
@@ -66,7 +67,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
         </div>
       )}
       <label>
-        Email address<span class="input-wrap">
+        Email address<span className="input-wrap">
           <input
             name="email"
             type="email"
@@ -77,7 +78,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
         </span>
       </label>
       <label>
-        Password<span class="input-wrap">
+        Password<span className="input-wrap">
           <input
             name="password"
             type={showPassword ? "text" : "password"}
@@ -86,7 +87,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
             required
           />
           <button
-            class="input-action"
+            className="input-action"
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? "Hide password" : "Show password"}
@@ -97,9 +98,9 @@ export default function AuthForm({ mode }: AuthFormProps) {
       </label>
       {isSignup && (
         <>
-          <p class="field-help">Use at least 8 characters and one number.</p>
+          <p className="field-help">Use at least 8 characters and one number.</p>
           <label>
-            Confirm password<span class="input-wrap">
+            Confirm password<span className="input-wrap">
               <input
                 name="confirmPassword"
                 type="password"
@@ -111,26 +112,26 @@ export default function AuthForm({ mode }: AuthFormProps) {
             </span>
           </label>
           <label>
-            Default vehicle <span class="optional">(optional)</span>
+            Default vehicle <span className="optional">(optional)</span>
             <input
               name="defaultVehicle"
               type="text"
               placeholder="2017 Ford Fusion SE 2.0L AWD"
             />
           </label>
-          <p class="field-help">You can add or change your vehicle later.</p>
+          <p className="field-help">You can add or change your vehicle later.</p>
         </>
       )}
-      {!isSignup && <a class="forgot-link" href="/login">Forgot password?</a>}
-      <button class="primary-button" type="submit" disabled={submitting}>
+      {!isSignup && <a className="forgot-link" href="/login">Forgot password?</a>}
+      <button className="primary-button" type="submit" disabled={submitting}>
         {submitting
           ? "Please wait..."
           : isSignup
           ? "Create account"
           : "→  Log in"}
       </button>
-      {message && <p class="form-message" role="status">{message}</p>}
-      {error && <p class="form-error" role="alert">{error}</p>}
+      {message && <p className="form-message" role="status">{message}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
     </form>
   );
 }
