@@ -484,6 +484,103 @@
   color: #247b53;
   font-weight: 700;
 }
+.expense-stats {
+  max-width: 700px;
+}
+.expense-stats .stat-card {
+  min-width: 0;
+}
+.expense-stats .stat-card strong {
+  overflow-wrap: anywhere;
+}
+.expense-list {
+  max-width: 700px;
+}
+.expense-card {
+  gap: 16px;
+  padding: 14px 12px;
+}
+.expense-card > div:first-child {
+  min-width: 0;
+}
+.expense-card > div:first-child strong {
+  font-size: 11px;
+}
+.expense-card > div:first-child span {
+  overflow-wrap: anywhere;
+  font-size: 10px;
+}
+.expense-card .block-values {
+  max-width: 48%;
+}
+.expense-card .block-values span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.expense-bottom-action {
+  max-width: 700px;
+  margin-top: 20px;
+}
+.expense-bottom-action .primary-button {
+  width: 100%;
+}
+.expense-loading,
+.expense-load-error {
+  max-width: 700px;
+  margin-top: 16px;
+}
+.expense-empty-state {
+  max-width: 700px;
+  margin-left: 0;
+}
+.expense-detail-card {
+  padding-bottom: 4px;
+}
+.expense-detail-total {
+  display: grid;
+  gap: 5px;
+  margin: 0 16px;
+  padding: 16px;
+  border-radius: 6px;
+  background: #edf6ef;
+}
+.expense-detail-total span {
+  color: #708077;
+  font-size: 10px;
+}
+.expense-detail-total strong {
+  color: #28774f;
+  font-size: 30px;
+  letter-spacing: -.04em;
+}
+.expense-detail-form {
+  grid-template-columns: 1fr;
+}
+.expense-input-wrap {
+  position: relative;
+  display: block;
+}
+.expense-input-wrap > span {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: #75837a;
+  font-size: 11px;
+  font-weight: 500;
+}
+.expense-input-wrap input {
+  padding-left: 25px;
+}
+.expense-form .expense-cancel {
+  width: 100%;
+  text-decoration: none;
+}
+.expense-form-card {
+  max-width: 520px;
+}
 @media (min-width: 501px) {
   .phone-page {
     min-height: 100vh;
@@ -541,6 +638,11 @@
     max-width: 700px;
     margin-top: 44px;
   }
+  .expense-form-card {
+    width: min(100% - 48px, 520px);
+    margin: 36px auto 70px;
+    padding: 30px;
+  }
   .section-heading h2 {
     font-size: 18px;
   }
@@ -571,5 +673,16 @@
   .desktop-nav .nav-cta,
   .user-greeting {
     display: none;
+  }
+  .expense-card {
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+  .expense-card .block-values {
+    max-width: 44%;
+  }
+  .expense-detail-form,
+  .expense-detail-form .block-detail-form-actions {
+    grid-template-columns: 1fr;
   }
 }

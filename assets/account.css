@@ -1,0 +1,274 @@
+.account-content {
+  padding-bottom: 110px;
+}
+.account-content > .dashboard-title-row {
+  margin-bottom: 22px;
+}
+.account-content > .dashboard-title-row h1 {
+  max-width: 700px;
+}
+.account-back {
+  display: inline-flex;
+  margin-bottom: 20px;
+  color: #64736a;
+  font-size: 12px;
+  font-weight: 650;
+}
+.account-back:hover {
+  color: #28774f;
+}
+.account-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 800px;
+}
+.account-panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e1e9e2;
+  border-radius: 9px;
+  background: #fff;
+}
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.account-avatar {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eff4f0;
+  color: #68786e;
+  font-size: 20px;
+}
+.account-identity h2,
+.account-settings h2 {
+  font-size: 15px;
+  letter-spacing: -.02em;
+}
+.account-identity p {
+  margin-top: 4px;
+  color: #7b8580;
+  font-size: 11px;
+}
+.account-form {
+  gap: 14px;
+  margin-top: 0;
+}
+.account-form label {
+  gap: 6px;
+  font-size: 11px;
+}
+.account-form input,
+.account-form textarea {
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #dce2dd;
+  border-radius: 5px;
+  outline: 0;
+  color: #25322c;
+  font-size: 12px;
+}
+.account-form textarea {
+  min-height: 68px;
+  padding: 10px 11px;
+  resize: vertical;
+}
+.account-form input:focus,
+.account-form textarea:focus {
+  border-color: #267c56;
+  box-shadow: 0 0 0 2px #267c5620;
+}
+.account-form .field-help {
+  margin-top: 0;
+  line-height: 1.5;
+}
+.account-form .primary-button,
+.account-form .danger-solid-button {
+  min-height: 43px;
+  font-size: 12px;
+}
+.account-settings h2 {
+  margin-bottom: 7px;
+}
+.account-action {
+  display: flex;
+  width: 100%;
+  min-height: 49px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #e1e9e2;
+  background: transparent;
+  color: #26332d;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+.account-action:last-child {
+  border-bottom: 0;
+}
+.account-action > span:last-child {
+  color: #77847c;
+  font-size: 19px;
+}
+.account-action:hover {
+  color: #28774f;
+}
+.account-action small {
+  display: block;
+  margin-top: 5px;
+  color: #7b8580;
+  font-size: 10px;
+}
+.account-danger-link {
+  color: #ae423d;
+}
+.account-danger-link:hover {
+  color: #8e302c;
+}
+.account-narrow-panel {
+  max-width: 560px;
+}
+.account-cancel {
+  width: 100%;
+  border-color: #dce2dd;
+  color: #26332d;
+}
+.account-cancel:hover {
+  background: #f7faf7;
+}
+.account-note {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #f0f3f0;
+  color: #6d7a72;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.account-message,
+.account-loading {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  max-width: 560px;
+  padding: 20px;
+  border: 1px solid #e1e9e2;
+  border-radius: 8px;
+  color: #6d7a72;
+  font-size: 12px;
+}
+.account-error {
+  border-color: #eed1cf;
+  background: #fff8f7;
+  color: #a63d39;
+}
+.account-delete-layout {
+  max-width: 620px;
+}
+.account-delete-panel {
+  padding: 22px;
+}
+.account-warning-icon {
+  color: #bd4b43;
+  font-size: 24px;
+}
+.account-delete-panel > h1 {
+  margin-top: 8px;
+  font-size: 25px;
+}
+.account-lead {
+  margin-top: 10px;
+  color: #718078;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.account-deletion-list {
+  margin-top: 19px;
+  padding: 15px;
+  border-radius: 7px;
+  background: #f0f3f0;
+}
+.account-deletion-list h2 {
+  font-size: 15px;
+}
+.account-deletion-list ul {
+  display: grid;
+  gap: 9px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #39463f;
+  font-size: 11px;
+}
+.account-deletion-list li::before {
+  content: "−";
+  margin-right: 9px;
+  color: #7d8981;
+}
+.account-permanent-warning {
+  margin-top: 18px;
+  color: #b53631;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.account-delete-panel .account-form {
+  margin-top: 18px;
+}
+.danger-solid-button {
+  display: flex;
+  width: 100%;
+  min-height: 43px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 5px;
+  background: #a6403b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.danger-solid-button:hover:not(:disabled) {
+  background: #913530;
+}
+.danger-solid-button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+@media (min-width: 700px) {
+  .account-layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
+    align-items: start;
+    gap: 22px;
+  }
+  .account-panel {
+    padding: 24px;
+  }
+  .account-narrow-panel {
+    grid-template-columns: 1fr;
+  }
+  .account-delete-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .account-form .name-fields {
+    grid-template-columns: 1fr;
+  }
+  .account-delete-panel {
+    padding: 18px;
+  }
+  .account-delete-panel > h1 {
+    font-size: 22px;
+  }
+}

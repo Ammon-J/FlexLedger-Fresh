@@ -10,7 +10,7 @@ export type BlockRecord = {
 export type MaintenanceRecord = {
   date: Date;
   type: string;
-  cost?: number;
+  cost: number;
   odometer?: number;
   notes?: string;
 };
@@ -126,18 +126,14 @@ export function normalizeMaintenance(
   ) {
     return null;
   }
-  const record: MaintenanceRecord = { date, type: typeValue.trim() };
-
   const costValue = hasValue(body, "cost") ? body.cost : previous?.cost;
-  if (costValue !== undefined && costValue !== "") {
-    const cost = numberValue(costValue);
-    if (
-      cost === null || cost < 0 || Number(cost.toFixed(2)) !== cost
-    ) {
-      return null;
-    }
-    record.cost = cost;
+  const cost = numberValue(costValue);
+  if (
+    cost === null || cost < 0 || Number(cost.toFixed(2)) !== cost
+  ) {
+    return null;
   }
+  const record: MaintenanceRecord = { date, type: typeValue.trim(), cost };
 
   const odometerValue = hasValue(body, "odometer")
     ? body.odometer

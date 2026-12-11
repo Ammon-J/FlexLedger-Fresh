@@ -65,10 +65,13 @@ session cookie. Sessions expire after seven days; the API stores only a hash of 
 session token. Users are stored in MongoDB with scrypt password hashes.
 
 ### User / Account Routes
+* `/account` - View and edit the authenticated user's name, email, and optional default vehicle; change password and sign out.
+* `/account/password` - Update the user's password.
+* `/account/delete` - Permanently delete the account after entering the current password and typing `DELETE`.
 * `GET /api/user/profile` - Retrieves the authenticated user's account information and preferences (e.g., default vehicle).
-* `PUT /api/user/profile` - Updates the user's account information (e.g., name, email, or vehicle details).
+* `PUT /api/user/profile` - Updates the user's `firstName`, `lastName`, `email`, and/or `defaultVehicle`.
 * `PUT /api/user/password` - Updates the user's password. Send `currentPassword`, `newPassword`, and `confirmPassword`.
-* `DELETE /api/user/account` - Permanently deletes the user account and associated ledger data.
+* `DELETE /api/user/account` - Permanently deletes the user account and associated ledger data. Send `currentPassword` and `confirmation: "DELETE"` in a JSON body.
 
 ### Block Routes
 * `POST /api/blocks` - Creates a new delivery block record.
@@ -77,10 +80,13 @@ session token. Users are stored in MongoDB with scrypt password hashes.
 * `DELETE /api/blocks/:id` - Deletes a specific block.
 
 ### Maintenance Routes
-* `POST /api/maintenance` - Creates a maintenance record. Send `date` (`YYYY-MM-DD`) and `type`; `cost`, `odometer`, and `notes` are optional.
-* `GET /api/maintenance` - Retrieves maintenance records belonging to the authenticated user.
-* `PUT /api/maintenance/:id` - Updates a specific maintenance record owned by the authenticated user.
-* `DELETE /api/maintenance/:id` - Deletes a specific maintenance record owned by the authenticated user.
+* `POST /api/maintenance` - Creates a vehicle maintenance expense. Send `date` (`YYYY-MM-DD`), `type` (what was replaced or repaired), and `cost`; `notes` are optional and limited to 1000 characters.
+* `GET /api/maintenance` - Retrieves maintenance expenses belonging to the authenticated user, newest first.
+* `GET /api/maintenance/:id` - Retrieves one maintenance expense owned by the authenticated user.
+* `PUT /api/maintenance/:id` - Updates a maintenance expense owned by the authenticated user.
+* `DELETE /api/maintenance/:id` - Deletes a maintenance expense owned by the authenticated user.
+
+Maintenance expenses are stored in the MongoDB `maintenance` collection with the authenticated `userId`, service `date`, repair or replacement `type`, required non-negative `cost` (up to two decimal places), optional `notes`, and `createdAt`. The Expenses pages are available at `/expenses`, `/expenses/new`, and `/expenses/:id`; users can create, view, edit, and delete their own records.
 
 ## Known Issues or Future Improvements
 * **Known Issue:** Service Worker offline sync occasionally duplicates entries if the network toggles rapidly during form submission.
