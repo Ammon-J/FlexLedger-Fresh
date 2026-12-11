@@ -7,6 +7,36 @@ import { normalizeMaintenance, requestBody } from "../../../lib/records.ts";
 const editableFields = ["date", "type", "cost", "odometer", "notes"];
 
 export const handler = define.handlers({
+  async GET(ctx) {
+    try {
+      const user = await currentUser(ctx.req);
+      if (!user) {
+        return json({ message: "Sign in to view this maintenance record." }, {
+          status: 401,
+        });
+      }
+      if (!ObjectId.isValid(ctx.params.id)) {
+        return json({ message: "Maintenance record not found." }, {
+          status: 404,
+        });
+      }
+      const database = await getDatabase();
+      const maintenance = await database.collection("maintenance").findOne({
+        _id: new ObjectId(ctx.params.id),
+        userId: user._id,
+      });
+      return maintenance
+        ? json({ maintenance })
+        : json({ message: "Maintenance record not found." }, {
+          status: 404,
+        });
+    } catch (error) {
+      console.error("Fresh maintenance detail request failed:", error);
+      return json({ message: "An unexpected server error occurred." }, {
+        status: 500,
+      });
+    }
+  },
   async PUT(ctx) {
     try {
       const user = await currentUser(ctx.req);
