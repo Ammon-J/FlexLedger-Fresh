@@ -65,10 +65,13 @@ session cookie. Sessions expire after seven days; the API stores only a hash of 
 session token. Users are stored in MongoDB with scrypt password hashes.
 
 ### User / Account Routes
+* `/account` - View and edit the authenticated user's name, email, and optional default vehicle; change password and sign out.
+* `/account/password` - Update the user's password.
+* `/account/delete` - Permanently delete the account after entering the current password and typing `DELETE`.
 * `GET /api/user/profile` - Retrieves the authenticated user's account information and preferences (e.g., default vehicle).
-* `PUT /api/user/profile` - Updates the user's account information (e.g., name, email, or vehicle details).
+* `PUT /api/user/profile` - Updates the user's `firstName`, `lastName`, `email`, and/or `defaultVehicle`.
 * `PUT /api/user/password` - Updates the user's password. Send `currentPassword`, `newPassword`, and `confirmPassword`.
-* `DELETE /api/user/account` - Permanently deletes the user account and associated ledger data.
+* `DELETE /api/user/account` - Permanently deletes the user account and associated ledger data. Send `currentPassword` and `confirmation: "DELETE"` in a JSON body.
 
 ### Block Routes
 * `POST /api/blocks` - Creates a new delivery block record.

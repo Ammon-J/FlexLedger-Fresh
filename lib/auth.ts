@@ -67,6 +67,16 @@ async function verifyPassword(
   return timingSafeEqual(actual, expected);
 }
 
+export async function verifyUserPassword(
+  userId: ObjectId,
+  password: string,
+): Promise<boolean> {
+  const user = await (await getDatabase()).collection("users").findOne({
+    _id: userId,
+  });
+  return Boolean(user && await verifyPassword(password, user.passwordHash));
+}
+
 export function publicUser(user: Record<string, unknown>) {
   return {
     id: String(user._id),
@@ -198,7 +208,8 @@ export async function updateUserPassword(
   }
   if (!validPassword(newPassword)) {
     return json({
-      message: "Password must be 8-128 characters and include at least one number.",
+      message:
+        "Password must be 8-128 characters and include at least one number.",
     }, { status: 400 });
   }
   if (newPassword !== confirmPassword) {

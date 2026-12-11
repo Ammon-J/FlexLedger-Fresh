@@ -3,3 +3,4 @@ import "./assets/styles.css";
 import "./assets/auth.css";
 import "./assets/dashboard.css";
 import "./assets/landing.css";
+import "./assets/account.css";
