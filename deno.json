@@ -5,7 +5,9 @@
     "dev": "deno run --allow-all --env-file=.env npm:vite",
     "build": "vite build",
     "start": "deno serve -A --env-file=.env _fresh/server.js",
-    "update": "deno run -A -r jsr:@fresh/update ."
+    "update": "deno run -A -r jsr:@fresh/update .",
+    "test:unit": "deno test --allow-net --allow-read --allow-env --coverage=cov_profile lib/ routes/api/",
+    "test:coverage": "deno coverage cov_profile --lcov > coverage.lcov"
   },
   "lint": {
     "rules": {
@@ -32,11 +34,11 @@
     "mongodb": "npm:mongodb@^7.7.0"
   },
   "compilerOptions": {
-  "lib": [
-    "dom",
-    "dom.asynciterable",
-    "dom.iterable",
-    "deno.ns"
+    "lib": [
+      "dom",
+      "dom.asynciterable",
+      "dom.iterable",
+      "deno.ns"
     ],
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
