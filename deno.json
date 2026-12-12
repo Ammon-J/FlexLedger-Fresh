@@ -19,7 +19,9 @@
   },
   "exclude": [
     "**/_fresh/*",
-    "node_modules"
+    "node_modules",
+    "e2e",
+    "cov_profile"
   ],
   "imports": {
     "@/": "./",
