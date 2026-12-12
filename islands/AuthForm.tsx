@@ -98,7 +98,9 @@ export default function AuthForm({ mode }: AuthFormProps) {
       </label>
       {isSignup && (
         <>
-          <p className="field-help">Use at least 8 characters and one number.</p>
+          <p className="field-help">
+            Use at least 8 characters and one number.
+          </p>
           <label>
             Confirm password<span className="input-wrap">
               <input
@@ -119,10 +121,14 @@ export default function AuthForm({ mode }: AuthFormProps) {
               placeholder="2017 Ford Fusion SE 2.0L AWD"
             />
           </label>
-          <p className="field-help">You can add or change your vehicle later.</p>
+          <p className="field-help">
+            You can add or change your vehicle later.
+          </p>
         </>
       )}
-      {!isSignup && <a className="forgot-link" href="/login">Forgot password?</a>}
+      {!isSignup && (
+        <a className="forgot-link" href="/login">Forgot password?</a>
+      )}
       <button className="primary-button" type="submit" disabled={submitting}>
         {submitting
           ? "Please wait..."

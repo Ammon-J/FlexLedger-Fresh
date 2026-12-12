@@ -30,9 +30,9 @@ use `.ts`. For example, `routes/index.tsx` serves `/`, while
 
 Put reusable UI that does not need browser-side interactivity in `components/`.
 Use an island from `islands/` when a part of the page needs client-side
-behavior, such as handling form input or responding to user actions. Islands
-are Preact components rendered with the page and hydrated in the browser, so
-their interactivity is scoped to the components that need it.
+behavior, such as handling form input or responding to user actions. Islands are
+Preact components rendered with the page and hydrated in the browser, so their
+interactivity is scoped to the components that need it.
 
 Import and render an island from a route like any other component:
 
@@ -54,9 +54,9 @@ logic and API handlers in the route files; put shared server-side helpers in
 Install [Deno](https://docs.deno.com/runtime/getting_started/installation/),
 then run these commands from the project directory:
 
-| Command | Action |
-| --- | --- |
-| `deno task dev` | Start the Vite development server |
+| Command           | Action                                         |
+| ----------------- | ---------------------------------------------- |
+| `deno task dev`   | Start the Vite development server              |
 | `deno task check` | Format-check, lint, and type-check the project |
-| `deno task build` | Build the production site |
-| `deno task start` | Serve the production build |
+| `deno task build` | Build the production site                      |
+| `deno task start` | Serve the production build                     |

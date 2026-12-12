@@ -12,3 +12,8 @@ node_modules/
 vendor/
 
 node_modules
+
+cov_profile/
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
