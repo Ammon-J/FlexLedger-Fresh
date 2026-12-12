@@ -30,7 +30,7 @@ jobs:
 
   e2e:
     needs: unit-and-check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: denoland/setup-deno@v2
@@ -45,12 +45,13 @@ jobs:
         run: |
           curl -fsSL https://www.mongodb.org/static/pgp/server-7.0.asc | \
             sudo gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
-          echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] https://repo.mongodb.org/apt/ubuntu $(lsb_release -cs)/mongodb-org/7.0 multiverse" | \
+          echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/7.0 multiverse" | \
             sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list
           sudo apt-get update
           sudo apt-get install -y mongodb-org
           sudo systemctl start mongod
           sudo systemctl enable mongod
+          mongosh --eval 'db.adminCommand("ping")'
       - name: Build production bundle
         run: deno task build
       - name: Ensure .env exists for deno task start
@@ -74,3 +75,27 @@ jobs:
           name: playwright-report
           path: e2e/playwright-report/
           retention-days: 14
+
+  deploy-cloud-run:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [unit-and-check, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: flexledger-ammon
+      - name: Deploy to Google Cloud Run
+        run: |
+          gcloud run deploy freshledger \
+            --source . \
+            --region us-west1 \
+            --port 8080 \
+            --allow-unauthenticated
