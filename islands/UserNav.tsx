@@ -63,9 +63,6 @@ export default function UserNav() {
             <a class="logout-button" href="/login">Login</a>
           </>
         )}
-      <span class="user-greeting">
-        Hello, {user?.firstName ?? "there"}
-      </span>
     </nav>
   );
 }

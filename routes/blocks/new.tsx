@@ -11,9 +11,9 @@ export default define.page(function NewBlock() {
       </Head>
       <main class="phone-page">
         <header class="site-header auth-header">
-          <a class="back-link" href="/dashboard">‹</a>
           <BrandMark />
           <span class="step-label">DELIVERY BLOCK</span>
+          <a class="back-link" href="/dashboard">‹ Dashboard</a>
         </header>
         <section class="auth-content login-card block-form-card">
           <div class="eyebrow">NEW DELIVERY BLOCK</div>
