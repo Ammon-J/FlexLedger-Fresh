@@ -296,3 +296,5 @@ Configure an active branch ruleset targeting `main` that requires pull requests,
 up-to-date branches, and the `unit-and-check` and `e2e` status checks before
 merging. Leave `deploy-cloud-run` out of required PR checks because it only runs
 on pushes to `main`.
+
+- [Architecture Decision Records](./docs/adr/README.md)
