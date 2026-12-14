@@ -26,6 +26,24 @@ export function getDatabase(): Promise<Db> {
           { expiresAt: 1 },
           { expireAfterSeconds: 0 },
         ),
+        database.collection("blocks").createIndex(
+          { userId: 1, clientMutationId: 1 },
+          {
+            unique: true,
+            partialFilterExpression: {
+              clientMutationId: { $type: "string" },
+            },
+          },
+        ),
+        database.collection("maintenance").createIndex(
+          { userId: 1, clientMutationId: 1 },
+          {
+            unique: true,
+            partialFilterExpression: {
+              clientMutationId: { $type: "string" },
+            },
+          },
+        ),
       ]);
       return database;
     })();

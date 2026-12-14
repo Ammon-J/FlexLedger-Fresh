@@ -17,6 +17,7 @@ export default define.page(function Account() {
           <UserNav />
         </header>
         <section class="page-content dashboard-content account-content">
+          <a class="account-back" href="/dashboard">‹ &nbsp; Dashboard</a>
           <div class="eyebrow">04 / ACCOUNT</div>
           <div class="dashboard-title-row">
             <div>

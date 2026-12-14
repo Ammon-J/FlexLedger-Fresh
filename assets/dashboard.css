@@ -68,42 +68,88 @@
 .dashboard-title-row .muted {
   margin-top: 6px;
 }
-.sync-dot {
-  display: grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  border: 1px solid #cfe5d6;
-  border-radius: 50%;
-  color: #2a8058;
-  font-size: 12px;
-}
 .sync-banner {
   display: flex;
-  gap: 8px;
-  align-items: center;
+  gap: 10px;
+  align-items: flex-start;
   margin-top: 20px;
-  padding: 9px 10px;
-  border-radius: 5px;
+  padding: 12px 14px;
+  border-radius: 7px;
   background: #e8f4ec;
   color: #287b54;
-  font-size: 9px;
+  font-size: 10px;
 }
 .sync-check {
   display: grid;
+  flex: 0 0 17px;
   width: 17px;
   height: 17px;
   place-items: center;
   border-radius: 50%;
   background: #c9e6d2;
+  font-size: 10px;
+  font-weight: 800;
 }
 .sync-banner div {
   display: grid;
-  gap: 2px;
+  gap: 3px;
 }
 .sync-banner span:last-child {
   color: #758b7c;
-  font-size: 8px;
+  font-size: 9px;
+  line-height: 1.45;
+}
+.sync-banner .offline-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+.offline-pages-message {
+  display: block;
+  margin-top: 5px;
+  color: #758b7c;
+  font-size: 9px;
+  line-height: 1.45;
+}
+.offline-entry-actions a {
+  padding: 7px 9px;
+  border: 1px solid #cfe0d3;
+  border-radius: 5px;
+  background: #fff;
+  color: #287b54;
+  font-size: 9px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.offline-entry-actions a:focus-visible {
+  outline: 2px solid #28774f;
+  outline-offset: 2px;
+}
+.sync-banner-offline {
+  background: #f0f3f0;
+  color: #287b54;
+}
+.sync-banner-syncing {
+  background: #eef4f7;
+  color: #315d76;
+}
+.sync-banner-syncing .sync-check {
+  background: #d7e8f0;
+}
+.sync-banner-pending {
+  background: #fff5e6;
+  color: #8a6324;
+}
+.sync-banner-pending .sync-check {
+  background: #f5e4bd;
+}
+.sync-banner-error {
+  background: #fff0ef;
+  color: #a63d39;
+}
+.sync-banner-error .sync-check {
+  background: #f4d8d6;
 }
 .stats-grid {
   display: grid;
@@ -170,6 +216,19 @@
 }
 .block-card:hover {
   background: #f7faf7;
+}
+.pending-block-card {
+  border: 1px solid #f0dfb8;
+  border-radius: 6px;
+  background: #fffaf0;
+}
+.pending-block-card:hover {
+  background: #fffaf0;
+}
+.record-sync-status {
+  color: #8a6324 !important;
+  font-size: 8px !important;
+  font-weight: 700;
 }
 .block-card:focus-visible {
   outline: 2px solid #28774f;
@@ -613,7 +672,7 @@
   .sync-banner {
     max-width: 580px;
     margin-top: 30px;
-    padding: 13px;
+    padding: 14px;
     font-size: 11px;
   }
   .sync-banner span:last-child {

@@ -20,7 +20,8 @@ and maintenance expenses for tax write-offs. It is built with
 ## Prerequisites
 
 - [Deno](https://docs.deno.com/runtime/getting_started/installation/) v2.x
-- [Node.js](https://nodejs.org/) 22.x (for the Playwright E2E workspace in `e2e/`)
+- [Node.js](https://nodejs.org/) 22.x (for the Playwright E2E workspace in
+  `e2e/`)
 - [MongoDB](https://www.mongodb.com/docs/manual/installation/) 8.0 listening on
   `127.0.0.1:27017` (or a MongoDB Atlas connection string)
 
@@ -45,6 +46,24 @@ Run these commands from the repository root:
 | `deno task test:unit` | Run unit tests with coverage (`cov_profile/lcov.info`) |
 | `deno task build`     | Build the production bundle into `_fresh/`             |
 | `deno task start`     | Serve the production build on `http://localhost:8000`  |
+
+### Offline record entry
+
+After signing in and opening the dashboard while online, the app proactively
+caches the dashboard, maintenance page, both entry forms, and their required
+assets. You can then open either form and submit without a connection, even if
+you have not opened that form before. Offline submissions are saved to the
+browser's IndexedDB outbox and return you to the corresponding dashboard, where
+they appear with a "Not synced yet" label. They are sent to MongoDB when
+connectivity returns. The server uses a per-user mutation ID to make retries
+safe from duplicate records. Existing database records, editing, and other
+ledger pages are not available offline.
+
+Offline entry requires a supported browser, a secure origin (HTTPS or
+localhost), and the same account to be signed in when the entry syncs.
+Background Sync is used when the browser supports it; otherwise entries sync
+when the app detects a connection or is reopened. Clearing the browser's site
+data removes unsynced entries.
 
 ### End-to-end tests (Playwright)
 
@@ -77,7 +96,7 @@ routes/              File-system routes and REST API handlers
   blocks/            Delivery-block routes
   expenses/          Maintenance-expense routes
 static/              Static files served as-is
-client.ts            Client entry point; imports application styles
+client.ts            Client entry point; imports styles and syncs offline writes
 main.ts              Fresh app setup, middleware, and file-system routes
 utils.ts             Shared Fresh route and state definitions
 vite.config.ts       Vite configuration with the Fresh plugin
@@ -180,8 +199,8 @@ flowchart LR
   `github-deployer@flexledger-ammon.iam.gserviceaccount.com` and run
   `gcloud run deploy freshledger --source . --region us-west1 --port 8080 --allow-unauthenticated`.
 - **Consequences:** Source archives upload to
-  `run-sources-flexledger-ammon-us-west1` and build remotely in Cloud Build.
-  Key rotation is typically needed periodically for service account JSON keys.
+  `run-sources-flexledger-ammon-us-west1` and build remotely in Cloud Build. Key
+  rotation is typically needed periodically for service account JSON keys.
 
 ---
 
@@ -194,41 +213,41 @@ handler in `routes/api/`).
 
 ### Auth endpoints
 
-| Method | Path                 | Request fields                                                  | Notes / Verified status |
-| ------ | -------------------- | --------------------------------------------------------------- | ----------------------- |
-| `POST` | `/api/auth/register` | `firstName`, `lastName`, `email`, `password`, `confirmPassword` | Creates account and session cookie (`2xx`) |
+| Method | Path                 | Request fields                                                  | Notes / Verified status                                          |
+| ------ | -------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `POST` | `/api/auth/register` | `firstName`, `lastName`, `email`, `password`, `confirmPassword` | Creates account and session cookie (`2xx`)                       |
 | `POST` | `/api/auth/login`    | `email`, `password`                                             | Starts session (`2xx` on valid credentials, non-`2xx` otherwise) |
-| `POST` | `/api/auth/logout`   | None                                                            | Clears active session (`2xx`) |
-| `GET`  | `/api/auth/me`       | None                                                            | Returns current user (`2xx`) or `401` when logged out |
+| `POST` | `/api/auth/logout`   | None                                                            | Clears active session (`2xx`)                                    |
+| `GET`  | `/api/auth/me`       | None                                                            | Returns current user (`2xx`) or `401` when logged out            |
 
-Alias route files also exist at `routes/api/register.ts`,
-`routes/api/login.ts`, `routes/api/logout.ts`, and `routes/api/me.ts`.
+Alias route files also exist at `routes/api/register.ts`, `routes/api/login.ts`,
+`routes/api/logout.ts`, and `routes/api/me.ts`.
 
 ### Delivery blocks endpoints
 
-| Method   | Path               | Request fields                                                   | Notes / Verified status |
-| -------- | ------------------ | ---------------------------------------------------------------- | ----------------------- |
+| Method   | Path               | Request fields                                                   | Notes / Verified status                                           |
+| -------- | ------------------ | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `GET`    | `/api/blocks`      | None                                                             | Lists blocks for the authenticated user (to verify query filters) |
-| `POST`   | `/api/blocks`      | `date`, `startOdometer`, `endOdometer`, `earnings`, `routeNotes` | Creates a block and returns `201` |
-| `PUT`    | `/api/blocks/[id]` | Updated block fields (including `routeNotes`)                    | Updates the block (`2xx`) |
-| `DELETE` | `/api/blocks/[id]` | None                                                             | Deletes the block (`2xx`) |
+| `POST`   | `/api/blocks`      | `date`, `startOdometer`, `endOdometer`, `earnings`, `routeNotes` | Creates a block and returns `201`                                 |
+| `PUT`    | `/api/blocks/[id]` | Updated block fields (including `routeNotes`)                    | Updates the block (`2xx`)                                         |
+| `DELETE` | `/api/blocks/[id]` | None                                                             | Deletes the block (`2xx`)                                         |
 
 ### Maintenance expenses endpoints
 
-| Method   | Path                    | Request fields                        | Notes / Verified status |
-| -------- | ----------------------- | ------------------------------------- | ----------------------- |
+| Method   | Path                    | Request fields                        | Notes / Verified status                                             |
+| -------- | ----------------------- | ------------------------------------- | ------------------------------------------------------------------- |
 | `GET`    | `/api/maintenance`      | None                                  | Lists expenses for the authenticated user (to verify query filters) |
-| `POST`   | `/api/maintenance`      | `date`, `type`, `cost`, `notes`       | Creates an expense and returns `201` |
-| `PUT`    | `/api/maintenance/[id]` | Updated expense fields (e.g., `cost`) | Updates the expense (`2xx`) |
-| `DELETE` | `/api/maintenance/[id]` | None                                  | Deletes the expense (`2xx`) |
+| `POST`   | `/api/maintenance`      | `date`, `type`, `cost`, `notes`       | Creates an expense and returns `201`                                |
+| `PUT`    | `/api/maintenance/[id]` | Updated expense fields (e.g., `cost`) | Updates the expense (`2xx`)                                         |
+| `DELETE` | `/api/maintenance/[id]` | None                                  | Deletes the expense (`2xx`)                                         |
 
 ### Account endpoints
 
-| Method   | Path                 | Request fields                                      | Notes / Verified status |
-| -------- | -------------------- | --------------------------------------------------- | ----------------------- |
-| `PUT`    | `/api/user/profile`  | Profile fields (including `firstName`)              | Updates user profile (`2xx`) |
+| Method   | Path                 | Request fields                                      | Notes / Verified status           |
+| -------- | -------------------- | --------------------------------------------------- | --------------------------------- |
+| `PUT`    | `/api/user/profile`  | Profile fields (including `firstName`)              | Updates user profile (`2xx`)      |
 | `PUT`    | `/api/user/password` | `currentPassword`, `newPassword`, `confirmPassword` | Replaces account password (`2xx`) |
-| `DELETE` | `/api/user/account`  | `currentPassword`, `confirmation` (`"DELETE"`)      | Deletes user account (`2xx`) |
+| `DELETE` | `/api/user/account`  | `currentPassword`, `confirmation` (`"DELETE"`)      | Deletes user account (`2xx`)      |
 
 ---
 

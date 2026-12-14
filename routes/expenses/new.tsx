@@ -11,11 +11,13 @@ export default define.page(function NewExpense() {
       </Head>
       <main class="phone-page">
         <header class="site-header auth-header">
-          <a class="back-link" href="/expenses">‹</a>
           <BrandMark />
           <span class="step-label">VEHICLE EXPENSE</span>
         </header>
         <section class="auth-content login-card block-form-card expense-form-card">
+          <a class="block-detail-back" href="/expenses">
+            ← Back to maintenance logs
+          </a>
           <div class="eyebrow">NEW MAINTENANCE LOG</div>
           <h1>Log a vehicle expense.</h1>
           <p class="intro">

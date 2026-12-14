@@ -2,7 +2,7 @@ name: CI/CD
 
 on:
   push:
-    branches: [main, test-implementation]
+    branches: [main, test-implementation, offline-support]
   pull_request:
     branches: [main]
 
@@ -67,7 +67,9 @@ jobs:
           sudo cat /var/log/mongodb/mongod.log
           exit 1
       - name: Build production bundle
-        run: deno task build
+        run: |
+          deno task build
+          cp static/sw.js _fresh/client/sw.js
       - name: Ensure .env exists for deno task start
         run: touch .env
       - name: Install Playwright and Chromium
