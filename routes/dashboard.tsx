@@ -4,6 +4,7 @@ import { BrandMark } from "../components/BrandMark.tsx";
 import { BottomNav } from "../components/BottomNav.tsx";
 import UserNav from "../islands/UserNav.tsx";
 import DashboardBlocks from "../islands/DashboardBlocks.tsx";
+import DashboardSyncStatus from "../islands/DashboardSyncStatus.tsx";
 
 export default define.page(function Dashboard() {
   return (
@@ -23,8 +24,8 @@ export default define.page(function Dashboard() {
               <h1>Your day, accounted for.</h1>
               <p class="muted">Your delivery blocks, stored in one place.</p>
             </div>
-            <span class="sync-dot" aria-label="Ready">i</span>
           </div>
+          <DashboardSyncStatus />
           <DashboardBlocks />
         </section>
         <BottomNav active="home" />

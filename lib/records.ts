@@ -60,6 +60,12 @@ function hasValue(
   return Object.prototype.hasOwnProperty.call(body, key);
 }
 
+export function isValidClientMutationId(value: unknown): value is string {
+  return typeof value === "string" &&
+    /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i
+      .test(value);
+}
+
 export function normalizeBlock(
   body: Record<string, unknown>,
   previous?: Record<string, unknown>,

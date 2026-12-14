@@ -12,10 +12,13 @@ export default define.page(function NewBlock() {
       <main class="phone-page">
         <header class="site-header auth-header">
           <BrandMark />
-          <span class="step-label">DELIVERY BLOCK</span>
-          <a class="back-link" href="/dashboard">‹ Dashboard</a>
+          <a class="active dashboard-link" href="/dashboard">Dashboard</a>
+          <a class="logout-button" type="button">Sign Out</a>
         </header>
         <section class="auth-content login-card block-form-card">
+          <a class="block-detail-back" href="/dashboard">
+            ← Back to dashboard
+          </a>
           <div class="eyebrow">NEW DELIVERY BLOCK</div>
           <h1>Log your delivery work.</h1>
           <p class="intro">

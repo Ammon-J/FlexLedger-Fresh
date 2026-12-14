@@ -11,9 +11,12 @@ export default define.page(function Login() {
       <main class="phone-page">
         <header class="site-header auth-header">
           <BrandMark />
-          <span class="step-label">01 · LOGIN</span>
+          <span class="step-label">LOGIN</span>
         </header>
         <section class="auth-content login-card">
+          <a class="block-detail-back" href="/">
+            Back to home
+          </a>
           <div class="eyebrow">WELCOME BACK</div>
           <h1>Welcome back.</h1>
           <p class="intro">

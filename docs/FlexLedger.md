@@ -135,10 +135,27 @@ non-negative `cost` (up to two decimal places), optional `notes`, and
 `createdAt`. The Expenses pages are available at `/expenses`, `/expenses/new`,
 and `/expenses/:id`; users can create, view, edit, and delete their own records.
 
+### Offline entry
+
+After an authenticated user opens the dashboard or maintenance page online, the
+app proactively caches both pages, both creation forms, and their required
+static assets. The user can open either form offline without having visited the
+form first. Offline submissions are stored in a browser IndexedDB outbox and
+return the user to the relevant dashboard, where they appear with a "Not synced
+yet" label. The outbox syncs when the browser reconnects (using Background Sync
+where supported, or the app's online/startup listeners otherwise). The dashboard
+displays pending record counts and confirms after MongoDB accepts the entries.
+
+The authenticated POST endpoints accept a `clientMutationId`; unique per-user
+indexes make retrying an offline submission idempotent. Each queued entry is
+bound to the account that was signed in when it was submitted, preventing it
+from being saved to a different account after a user switch. Existing database
+records, editing, and other ledger pages still require a network connection.
+Unsynced entries are stored on the device and will be lost if its site data is
+cleared.
+
 ## Known Issues or Future Improvements
 
-- **Known Issue:** Service Worker offline sync occasionally duplicates entries
-  if the network toggles rapidly during form submission.
 - **Future Improvement:** Implement a third-party API integration (e.g., Google
   Maps API) to automatically calculate `milesDriven` based on route start and
   end points.

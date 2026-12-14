@@ -10,7 +10,7 @@ export default define.page(function Signup() {
       </Head>
       <main class="phone-page">
         <header class="site-header auth-header">
-          <a class="back-link" href="/login">‹</a>
+          <a class="back-link" href="/login" aria-label="Back to login">‹</a>
           <BrandMark />
           <span class="step-label">02 · REGISTER</span>
         </header>

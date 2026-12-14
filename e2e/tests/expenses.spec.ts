@@ -1,5 +1,76 @@
 import { expect, test } from "@playwright/test";
 
+test("user can create a maintenance log offline and sync it once online", async ({ page }) => {
+  const email = `offline-maintenance-${Date.now()}@example.test`;
+  const registerRes = await page.request.post("/api/auth/register", {
+    data: {
+      firstName: "Offline",
+      lastName: "Mechanic",
+      email,
+      password: "Password1",
+      confirmPassword: "Password1",
+    },
+  });
+  expect(registerRes.ok()).toBeTruthy();
+
+  await page.goto("/dashboard");
+  await page.evaluate(() =>
+    (navigator as Navigator & {
+      serviceWorker: { ready: Promise<unknown> };
+    }).serviceWorker.ready,
+  );
+  await page.reload();
+  await page.waitForFunction(async () => {
+    const userId = localStorage.getItem("flexledger-user-id");
+    if (
+      !userId ||
+      localStorage.getItem("flexledger-offline-pages-ready") !==
+        `flexledger-v3:${userId}`
+    ) return false;
+    const cache = await caches.open("flexledger-v3");
+    return Boolean(
+      await cache.match(new URL("/blocks/new", location.origin)) &&
+        await cache.match(new URL("/expenses/new", location.origin)),
+    );
+  }, null, { timeout: 15_000 });
+  await page.context().setOffline(true);
+  await page.goto("/expenses/new");
+  await expect(page.getByRole("link", { name: /Back to maintenance logs/ }))
+    .toBeVisible();
+  await expect(page.locator('input[name="type"]')).toBeVisible();
+  await page.locator('input[name="date"]').fill("2026-10-09");
+  await page.locator('input[name="type"]').fill("Offline oil change");
+  await page.locator('input[name="cost"]').fill("49.99");
+  await page.locator('button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/expenses$/);
+
+  await expect(page.getByText("Not synced yet")).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(page.getByRole("status")).toContainText(
+    "Offline · 1 record pending",
+  );
+  await page.context().setOffline(false);
+  await expect(page.getByRole("status")).toContainText(
+    "Online · all records synced",
+  );
+  const response = await page.request.get("/api/maintenance");
+  const { maintenance } = await response.json();
+  expect(maintenance).toHaveLength(1);
+  expect(maintenance[0].type).toBe("Offline oil change");
+
+  const replay = await page.request.post("/api/maintenance", {
+    data: {
+      date: "2026-10-09",
+      type: "Offline oil change",
+      cost: 49.99,
+      clientMutationId: maintenance[0].clientMutationId,
+    },
+  });
+  expect(replay.status()).toBe(200);
+  const afterReplay = await page.request.get("/api/maintenance");
+  expect((await afterReplay.json()).maintenance).toHaveLength(1);
+});
+
 test("user can create, edit, persist, and delete a maintenance expense", async ({ page }) => {
   page.on("dialog", (dialog) => dialog.accept());
 
@@ -16,6 +87,8 @@ test("user can create, edit, persist, and delete a maintenance expense", async (
   expect(registerRes.ok()).toBeTruthy();
 
   await page.goto("/expenses/new");
+  await expect(page.getByRole("link", { name: /Back to maintenance logs/ }))
+    .toBeVisible();
   await page.locator('input[name="date"]').fill("2026-10-08");
   await page.locator('input[name="type"]').fill("Oil change");
   await page.locator('input[name="cost"]').fill("49.99");

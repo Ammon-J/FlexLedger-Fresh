@@ -1,4 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
+import {
+  OFFLINE_PAGES_READY_KEY,
+  OFFLINE_USER_ID_KEY,
+} from "../lib/offline.ts";
 
 interface User {
   firstName?: string;
@@ -36,6 +40,9 @@ export default function UserNav() {
       if (!response.ok) {
         throw new Error("Logout request failed.");
       }
+      globalThis.localStorage.removeItem(OFFLINE_USER_ID_KEY);
+      globalThis.localStorage.removeItem(OFFLINE_PAGES_READY_KEY);
+      globalThis.dispatchEvent(new Event("flexledger:account-ready"));
       globalThis.location.assign("/");
     } catch (error) {
       console.error("Logout failed:", error);

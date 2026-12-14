@@ -1,5 +1,20 @@
 import { assertEquals } from "jsr:@std/assert@^1";
-import { normalizeBlock, normalizeMaintenance } from "./records.ts"; // verify normalizeBlock name in lib/records.ts
+import {
+  isValidClientMutationId,
+  normalizeBlock,
+  normalizeMaintenance,
+} from "./records.ts";
+
+Deno.test("client mutation IDs must be version 4 UUIDs", () => {
+  assertEquals(
+    isValidClientMutationId("b51a90ee-cc8b-4e88-9a9e-c6e9a1f3aadc"),
+    true,
+  );
+  assertEquals(
+    isValidClientMutationId("b51a90ee-cc8b-4e88-9a9e-not-a-uuid"),
+    false,
+  );
+});
 
 Deno.test("delivery blocks calculate milesDriven and normalize optional fields", () => {
   const block = normalizeBlock({

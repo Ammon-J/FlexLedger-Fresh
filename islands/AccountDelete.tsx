@@ -1,4 +1,8 @@
 import { useState } from "preact/hooks";
+import {
+  OFFLINE_PAGES_READY_KEY,
+  OFFLINE_USER_ID_KEY,
+} from "../lib/offline.ts";
 
 interface ApiResult {
   message?: string;
@@ -25,6 +29,9 @@ export default function AccountDelete() {
       if (!response.ok) {
         throw new Error(result.message ?? "Your account could not be deleted.");
       }
+      globalThis.localStorage.removeItem(OFFLINE_USER_ID_KEY);
+      globalThis.localStorage.removeItem(OFFLINE_PAGES_READY_KEY);
+      globalThis.dispatchEvent(new Event("flexledger:account-ready"));
       globalThis.location.assign("/");
     } catch (cause) {
       console.error("Could not delete the account:", cause);

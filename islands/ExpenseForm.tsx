@@ -1,30 +1,76 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
+import {
+  enqueueOfflineWrite,
+  getOfflineUserId,
+  syncPendingWrites,
+  type SyncResult,
+} from "../lib/offline.ts";
 
 export default function ExpenseForm() {
   const [error, setError] = useState("");
+  const [pendingId, setPendingId] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    function handleSync(event: Event) {
+      const result = (event as CustomEvent<SyncResult>).detail;
+      if (pendingId && result.synced.includes(pendingId)) {
+        globalThis.location.assign("/expenses");
+      }
+      const rejected = result.rejected.find((entry) => entry.id === pendingId);
+      if (rejected) setError(rejected.message);
+    }
+    globalThis.addEventListener("flexledger:sync-result", handleSync);
+    return () =>
+      globalThis.removeEventListener("flexledger:sync-result", handleSync);
+  }, [pendingId]);
 
   async function submit(event: Event) {
     event.preventDefault();
     setError("");
     setSaving(true);
     try {
-      const form = event.currentTarget as HTMLFormElement;
-      const response = await fetch("/api/maintenance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify(Object.fromEntries(new FormData(form).entries())),
-      });
-      if (!response.ok) {
-        const result = await response.json() as { message?: string };
-        setError(result.message ?? "The expense could not be saved.");
+      const userId = getOfflineUserId();
+      if (!userId) {
+        setError(
+          "Sign in while online before saving entries for offline sync.",
+        );
         return;
       }
-      globalThis.location.assign("/expenses");
+      const form = event.currentTarget as HTMLFormElement;
+      const write = await enqueueOfflineWrite(
+        "/api/maintenance",
+        {
+          ...Object.fromEntries(new FormData(form).entries()),
+          clientUserId: userId,
+        },
+      );
+      setPendingId(write.id);
+      if (!globalThis.navigator.onLine) {
+        globalThis.location.assign("/expenses");
+        return;
+      }
+      const result = await syncPendingWrites();
+      if (result.synced.includes(write.id)) {
+        globalThis.location.assign("/expenses");
+        return;
+      }
+      const pending = result.pending.find((entry) => entry.id === write.id);
+      if (pending) {
+        globalThis.location.assign("/expenses");
+        return;
+      }
+      const rejected = result.rejected.find((entry) => entry.id === write.id);
+      if (rejected) {
+        setError(rejected.message);
+        return;
+      }
+      setError("The maintenance log was not saved. Please try again.");
     } catch (cause) {
-      console.error("Could not save vehicle expense:", cause);
-      setError("The server could not be reached. Please try again.");
+      console.error("Could not save maintenance log offline:", cause);
+      setError(
+        "This entry could not be saved on this device. Please try again.",
+      );
     } finally {
       setSaving(false);
     }
