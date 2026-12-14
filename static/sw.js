@@ -35,21 +35,20 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isOfflinePage = url.pathname === "/dashboard" ||
-    url.pathname === "/expenses" ||
-    url.pathname === "/blocks/new" ||
-    url.pathname === "/expenses/new";
-  const isStaticAsset = url.pathname.startsWith("/_fresh/") ||
-    url.pathname.startsWith("/assets/") ||
-    url.pathname === "/manifest.json" ||
-    url.pathname === "/app-icon.svg";
+  const pathname = url.pathname.replace(/\/+$/, "") || "/";
+  const isOfflinePage = pathname === "/dashboard" ||
+    pathname === "/expenses" ||
+    pathname === "/blocks/new" ||
+    pathname === "/expenses/new";
+  const isStaticAsset = pathname.startsWith("/_fresh/") ||
+    pathname.startsWith("/assets/") ||
+    pathname === "/manifest.json" ||
+    pathname === "/app-icon.svg";
   if (request.mode !== "navigate" && !isStaticAsset && !isOfflinePage) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cacheKey = isOfflinePage
-      ? new Request(`${url.origin}${url.pathname}`)
-      : request;
+    const cacheKey = isOfflinePage ? pathname : request;
 
     try {
       const response = await fetch(request);
@@ -62,8 +61,30 @@ self.addEventListener("fetch", (event) => {
       }
       return response;
     } catch {
-      const cached = await cache.match(cacheKey, { ignoreSearch: true });
-      if (cached) return cached;
+      let cached = await cache.match(cacheKey, {
+        ignoreSearch: true,
+        ignoreVary: true,
+      });
+      if (!cached && isOfflinePage) {
+        const keys = await cache.keys();
+        const match = keys.find((entry) => {
+          const entryPath = new URL(entry.url).pathname.replace(/\/+$/, "") ||
+            "/";
+          return entryPath === pathname;
+        });
+        if (match) {
+          cached = await cache.match(match, { ignoreVary: true });
+        }
+      }
+      if (cached) {
+        if (isOfflinePage) {
+          return new Response(await cached.arrayBuffer(), {
+            status: 200,
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          });
+        }
+        return cached;
+      }
       if (request.mode === "navigate") {
         const offlinePage = await cache.match("/offline.html");
         if (offlinePage) return offlinePage;

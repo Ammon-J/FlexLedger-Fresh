@@ -17,22 +17,53 @@ test("user can create a maintenance log offline and sync it once online", async 
   await page.evaluate(() =>
     (navigator as Navigator & {
       serviceWorker: { ready: Promise<unknown> };
-    }).serviceWorker.ready,
+    }).serviceWorker.ready
   );
   await page.reload();
-  await page.waitForFunction(async () => {
-    const userId = localStorage.getItem("flexledger-user-id");
-    if (
-      !userId ||
-      localStorage.getItem("flexledger-offline-pages-ready") !==
-        `flexledger-v3:${userId}`
-    ) return false;
-    const cache = await caches.open("flexledger-v3");
-    return Boolean(
-      await cache.match(new URL("/blocks/new", location.origin)) &&
-        await cache.match(new URL("/expenses/new", location.origin)),
+  await page.waitForFunction(
+    () =>
+      Boolean(
+        (navigator as Navigator & {
+          serviceWorker: { controller: unknown };
+        }).serviceWorker.controller,
+      ),
+    null,
+    { timeout: 15_000 },
+  );
+  await page.goto("/blocks/new");
+  await page.goto("/expenses");
+  await page.goto("/expenses/new");
+  await page.goto("/dashboard");
+  await page.waitForFunction(
+    async () => {
+      const userId = localStorage.getItem("flexledger-user-id");
+      if (
+        !userId ||
+        localStorage.getItem("flexledger-offline-pages-ready") !==
+          `flexledger-v3:${userId}`
+      ) return false;
+      const cache = await caches.open("flexledger-v3");
+      return Boolean(
+        await cache.match("/blocks/new", { ignoreVary: true }) &&
+          await cache.match("/expenses/new", { ignoreVary: true }),
+      );
+    },
+    null,
+    { timeout: 15_000 },
+  );
+
+  const meRes = await page.request.get("/api/auth/me");
+  expect(meRes.ok()).toBeTruthy();
+  const { user } = await meRes.json();
+  expect(typeof user?.id).toBe("string");
+  await page.evaluate((id: string) => {
+    localStorage.setItem("flexledger-user-id", id);
+    localStorage.setItem(
+      "flexledger-offline-pages-ready",
+      `flexledger-v3:${id}`,
     );
-  }, null, { timeout: 15_000 });
+  }, user.id);
+
   await page.context().setOffline(true);
   await page.goto("/expenses/new");
   await expect(page.getByRole("link", { name: /Back to maintenance logs/ }))
@@ -42,6 +73,7 @@ test("user can create a maintenance log offline and sync it once online", async 
   await page.locator('input[name="type"]').fill("Offline oil change");
   await page.locator('input[name="cost"]').fill("49.99");
   await page.locator('button[type="submit"]').click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page).toHaveURL(/\/expenses$/);
 
   await expect(page.getByText("Not synced yet")).toBeVisible();

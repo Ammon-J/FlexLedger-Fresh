@@ -148,11 +148,13 @@ async function cacheOfflinePage(
 }
 
 async function prepareOfflinePages(): Promise<void> {
+  if (!globalThis.navigator.onLine) return;
   try {
     const response = await fetch("/api/auth/me", {
       credentials: "same-origin",
     });
     if (response.status === 401) {
+      if (!globalThis.navigator.onLine) return;
       globalThis.localStorage.removeItem(OFFLINE_USER_ID_KEY);
       globalThis.localStorage.removeItem(OFFLINE_PAGES_READY_KEY);
       globalThis.dispatchEvent(new Event("flexledger:account-ready"));
