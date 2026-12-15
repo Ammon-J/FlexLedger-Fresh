@@ -24,6 +24,9 @@ export default define.page(function Dashboard() {
               <h1>Your day, accounted for.</h1>
               <p class="muted">Your delivery blocks, stored in one place.</p>
             </div>
+            <a class="section-action" href="/api/export?year=2026" download>
+              Download tax CSV
+            </a>
           </div>
           <DashboardSyncStatus />
           <DashboardBlocks />
